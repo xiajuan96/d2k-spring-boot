@@ -1,56 +1,107 @@
 package com.d2k.spring.boot.autoconfigure;
 
+import org.apache.commons.lang3.StringUtils;
+import org.apache.kafka.clients.producer.ProducerConfig;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.NestedConfigurationProperty;
 
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * D2K 配置属性类
- * 用于配置 D2K 延迟消息系统的相关参数
+ * Configuration properties for D2K (Delay to Kafka) integration.
+ * <p>
+ * This class provides comprehensive configuration options for D2K client,
+ * including producer, consumer, template, and various operational settings.
+ * <p>
+ * The configuration follows Spring Boot's configuration properties pattern,
+ * similar to
+ * {@code org.springframework.boot.autoconfigure.kafka.KafkaProperties}.
+ *
+ * @author xiajuan96
+ * @since 1.0.0
  */
-@ConfigurationProperties(prefix = "d2k")
+@ConfigurationProperties(prefix = "spring.d2k")
 public class D2kProperties {
 
-    private Producer producer = new Producer();
-    private Consumer consumer = new Consumer();
+    /**
+     * D2K server bootstrap servers.
+     */
+    private String bootstrapServers = "localhost:8080";
+
+    /**
+     * Additional properties for D2K client configuration.
+     */
+    private final Map<String, String> properties = new HashMap<>();
+
+    /**
+     * Producer configuration.
+     */
+    @NestedConfigurationProperty
+    private final Producer producer = new Producer();
+
+    /**
+     * Consumer configuration.
+     */
+    @NestedConfigurationProperty
+    private final Consumer consumer = new Consumer();
+
+    // Getters and Setters
+    public String getBootstrapServers() {
+        return bootstrapServers;
+    }
+
+    public void setBootstrapServers(String bootstrapServers) {
+        this.bootstrapServers = bootstrapServers;
+    }
+
+    public Map<String, String> getProperties() {
+        return properties;
+    }
 
     public Producer getProducer() {
         return producer;
-    }
-
-    public void setProducer(Producer producer) {
-        this.producer = producer;
     }
 
     public Consumer getConsumer() {
         return consumer;
     }
 
-    public void setConsumer(Consumer consumer) {
-        this.consumer = consumer;
-    }
-
     /**
-     * 生产者配置
+     * Producer configuration properties.
      */
     public static class Producer {
-        private String bootstrapServers = "localhost:9092";
+
+        /**
+         * Kafka bootstrap servers.
+         */
+        private String bootstrapServers;
+
+        /**
+         * Key serializer class.
+         */
         private String keySerializer = "org.apache.kafka.common.serialization.StringSerializer";
+
+        /**
+         * Value serializer class.
+         */
         private String valueSerializer = "org.apache.kafka.common.serialization.StringSerializer";
-        private String clientId = "";
-        private int retries = 3;
-        private int batchSize = 16384;
-        private long bufferMemory = 33554432L;
-        private Map<String, Long> topicDelays = new HashMap<>();
 
-        public String getBootstrapServers() {
-            return bootstrapServers;
-        }
+        /**
+         * Client ID for the producer.
+         */
+        private String clientId;
 
-        public void setBootstrapServers(String bootstrapServers) {
-            this.bootstrapServers = bootstrapServers;
-        }
+        /**
+         * Additional producer-specific properties.
+         */
+        private final Map<String, Object> properties = new HashMap<>();
+
+        /**
+         * Topic-specific delay configurations.
+         */
+        private final Map<String, Long> topicDelays = new HashMap<>();
 
         public String getKeySerializer() {
             return keySerializer;
@@ -68,6 +119,22 @@ public class D2kProperties {
             this.valueSerializer = valueSerializer;
         }
 
+        public Map<String, Object> getProperties() {
+            return properties;
+        }
+
+        public Map<String, Long> getTopicDelays() {
+            return topicDelays;
+        }
+
+        public String getBootstrapServers() {
+            return bootstrapServers;
+        }
+
+        public void setBootstrapServers(String bootstrapServers) {
+            this.bootstrapServers = bootstrapServers;
+        }
+
         public String getClientId() {
             return clientId;
         }
@@ -76,63 +143,150 @@ public class D2kProperties {
             this.clientId = clientId;
         }
 
-        public int getRetries() {
-            return retries;
-        }
+        /**
+         * Build Kafka properties by merging default and custom properties.
+         */
+        public Map<String, Object> buildKafkaProperties() {
+            Map<String, Object> kafkaProps = new HashMap<>();
 
-        public void setRetries(int retries) {
-            this.retries = retries;
-        }
+            // 设置默认的Kafka Producer配置
+            kafkaProps.put(ProducerConfig.RETRIES_CONFIG, 3);
+            kafkaProps.put(ProducerConfig.REQUEST_TIMEOUT_MS_CONFIG, 30000);
+            kafkaProps.put(ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG, 120000);
+            kafkaProps.put(ProducerConfig.ACKS_CONFIG, "all");
+            kafkaProps.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
+            kafkaProps.put(ProducerConfig.MAX_IN_FLIGHT_REQUESTS_PER_CONNECTION, 5);
+            kafkaProps.put(ProducerConfig.BATCH_SIZE_CONFIG, 16384);
+            kafkaProps.put(ProducerConfig.LINGER_MS_CONFIG, 0);
+            kafkaProps.put(ProducerConfig.BUFFER_MEMORY_CONFIG, 33554432);
 
-        public int getBatchSize() {
-            return batchSize;
-        }
+            kafkaProps.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, keySerializer);
+            kafkaProps.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, valueSerializer);
+            if (bootstrapServers != null) {
+                kafkaProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+            }
 
-        public void setBatchSize(int batchSize) {
-            this.batchSize = batchSize;
-        }
+            // 设置默认的client.id，避免启动时的警告日志
+            if (StringUtils.isNotEmpty(clientId)) {
+                kafkaProps.put(ProducerConfig.CLIENT_ID_CONFIG, clientId);
+            } else {
+                kafkaProps.put(ProducerConfig.CLIENT_ID_CONFIG, "d2k-producer");
+            }
 
-        public long getBufferMemory() {
-            return bufferMemory;
-        }
-
-        public void setBufferMemory(long bufferMemory) {
-            this.bufferMemory = bufferMemory;
-        }
-
-        public Map<String, Long> getTopicDelays() {
-            return topicDelays;
-        }
-
-        public void setTopicDelays(Map<String, Long> topicDelays) {
-            this.topicDelays = topicDelays;
+            // 用户自定义配置会覆盖默认配置
+            if (properties != null) {
+                kafkaProps.putAll(properties);
+            }
+            return kafkaProps;
         }
     }
 
     /**
-     * 消费者配置
+     * Consumer configuration properties.
      */
     public static class Consumer {
-        private String bootstrapServers = "localhost:9092";
-        private String keyDeserializer = "org.apache.kafka.common.serialization.StringDeserializer";
-        private String valueDeserializer = "org.apache.kafka.common.serialization.StringDeserializer";
+        /**
+         * Consumer group ID.
+         */
         private String groupId = "d2k-consumer-group";
-        private String clientId = "d2k-consumer";
-        private boolean enableAutoCommit = true;
-        private int sessionTimeoutMs = 30000;
-        private int heartbeatIntervalMs = 3000;
+
+        /**
+         * Maximum number of records to fetch in a single poll.
+         */
         private int maxPollRecords = 500;
-        private int fetchMaxWaitMs = 500;
-        private int concurrency = 1;
-        private Map<String, Long> topicDelays = new HashMap<>();
-        
-        // 异步处理配置
+
+        /**
+         * Timeout for poll operations.
+         */
+        private Duration pollTimeout = Duration.ofSeconds(10);
+
+        /**
+         * Additional consumer-specific properties.
+         */
+        private final Map<String, Object> properties = new HashMap<>();
+
+        /**
+         * Whether async processing is enabled.
+         */
         private boolean asyncProcessingEnabled = false;
+
+        /**
+         * Async core pool size.
+         */
         private int asyncCorePoolSize = 2;
-        private int asyncMaximumPoolSize = 4;
+
+        /**
+         * Async maximum pool size.
+         */
+        private int asyncMaximumPoolSize = 10;
+
+        /**
+         * Async keep alive time in seconds.
+         */
         private long asyncKeepAliveTime = 60L;
+
+        /**
+         * Async queue capacity.
+         */
         private int asyncQueueCapacity = 100;
+
+        /**
+         * Async rejected execution policy.
+         */
         private String asyncRejectedExecutionPolicy = "CALLER_RUNS";
+
+        /**
+         * Consumer concurrency level.
+         */
+        private int concurrency = 1;
+
+        /**
+         * Bootstrap servers for consumer.
+         */
+        private String bootstrapServers;
+
+        /**
+         * Key deserializer class.
+         */
+        private String keyDeserializer = "org.apache.kafka.common.serialization.StringDeserializer";
+
+        /**
+         * Value deserializer class.
+         */
+        private String valueDeserializer = "org.apache.kafka.common.serialization.StringDeserializer";
+
+        /**
+         * Client ID for consumer.
+         */
+        private String clientId;
+
+        public String getGroupId() {
+            return groupId;
+        }
+
+        public void setGroupId(String groupId) {
+            this.groupId = groupId;
+        }
+
+        public int getMaxPollRecords() {
+            return maxPollRecords;
+        }
+
+        public void setMaxPollRecords(int maxPollRecords) {
+            this.maxPollRecords = maxPollRecords;
+        }
+
+        public Duration getPollTimeout() {
+            return pollTimeout;
+        }
+
+        public void setPollTimeout(Duration pollTimeout) {
+            this.pollTimeout = pollTimeout;
+        }
+
+        public Map<String, Object> getProperties() {
+            return properties;
+        }
 
         public String getBootstrapServers() {
             return bootstrapServers;
@@ -158,14 +312,6 @@ public class D2kProperties {
             this.valueDeserializer = valueDeserializer;
         }
 
-        public String getGroupId() {
-            return groupId;
-        }
-
-        public void setGroupId(String groupId) {
-            this.groupId = groupId;
-        }
-
         public String getClientId() {
             return clientId;
         }
@@ -174,60 +320,32 @@ public class D2kProperties {
             this.clientId = clientId;
         }
 
-        public boolean getEnableAutoCommit() {
-            return enableAutoCommit;
-        }
+        /**
+         * Build Kafka properties by merging default and custom properties.
+         */
+        public Map<String, Object> buildKafkaProperties() {
+            Map<String, Object> kafkaProps = new HashMap<>();
 
-        public void setEnableAutoCommit(boolean enableAutoCommit) {
-            this.enableAutoCommit = enableAutoCommit;
-        }
+            // 设置基础配置
+            if (bootstrapServers != null) {
+                kafkaProps.put("bootstrap.servers", bootstrapServers);
+            }
+            if (keyDeserializer != null) {
+                kafkaProps.put("key.deserializer", keyDeserializer);
+            }
+            if (valueDeserializer != null) {
+                kafkaProps.put("value.deserializer", valueDeserializer);
+            }
+            if (groupId != null) {
+                kafkaProps.put("group.id", groupId);
+            }
+            if (clientId != null) {
+                kafkaProps.put("client.id", clientId);
+            }
 
-        public int getSessionTimeoutMs() {
-            return sessionTimeoutMs;
-        }
-
-        public void setSessionTimeoutMs(int sessionTimeoutMs) {
-            this.sessionTimeoutMs = sessionTimeoutMs;
-        }
-
-        public int getHeartbeatIntervalMs() {
-            return heartbeatIntervalMs;
-        }
-
-        public void setHeartbeatIntervalMs(int heartbeatIntervalMs) {
-            this.heartbeatIntervalMs = heartbeatIntervalMs;
-        }
-
-        public int getMaxPollRecords() {
-            return maxPollRecords;
-        }
-
-        public void setMaxPollRecords(int maxPollRecords) {
-            this.maxPollRecords = maxPollRecords;
-        }
-
-        public int getFetchMaxWaitMs() {
-            return fetchMaxWaitMs;
-        }
-
-        public void setFetchMaxWaitMs(int fetchMaxWaitMs) {
-            this.fetchMaxWaitMs = fetchMaxWaitMs;
-        }
-
-        public int getConcurrency() {
-            return concurrency;
-        }
-
-        public void setConcurrency(int concurrency) {
-            this.concurrency = concurrency;
-        }
-
-        public Map<String, Long> getTopicDelays() {
-            return topicDelays;
-        }
-
-        public void setTopicDelays(Map<String, Long> topicDelays) {
-            this.topicDelays = topicDelays;
+            // 添加自定义属性（可以覆盖默认配置）
+            kafkaProps.putAll(properties);
+            return kafkaProps;
         }
 
         public boolean isAsyncProcessingEnabled() {
@@ -277,5 +395,20 @@ public class D2kProperties {
         public void setAsyncRejectedExecutionPolicy(String asyncRejectedExecutionPolicy) {
             this.asyncRejectedExecutionPolicy = asyncRejectedExecutionPolicy;
         }
+
+        /**
+         * Get concurrency level for consumer.
+         */
+        public int getConcurrency() {
+            return concurrency;
+        }
+
+        /**
+         * Set concurrency level for consumer.
+         */
+        public void setConcurrency(int concurrency) {
+            this.concurrency = concurrency;
+        }
     }
+
 }

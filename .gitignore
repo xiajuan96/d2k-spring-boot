@@ -40,3 +40,18 @@ build/
 ### Mac OS ###
 .DS_Store
 /.idea/
+/temp/com/d2k/config/DelayConfig.java
+/temp/com/d2k/config/DelayConfigBuilder.java
+/temp/com/d2k/consumer/AsyncProcessingConfig.java
+/temp/com/d2k/consumer/D2kConsumerConfig.java
+/temp/com/d2k/consumer/DelayConsumerContainer.java
+/temp/com/d2k/consumer/DelayConsumerRunnable.java
+/temp/com/d2k/consumer/DelayItem.java
+/temp/com/d2k/consumer/DelayItemHandler.java
+/temp/com/d2k/consumer/TopicPartitionProcessor.java
+/temp/com/d2k/producer/ConfigurableDelayProducer.java
+/temp/com/d2k/producer/DelayProducer.java
+/temp/com/d2k/utils/ConfigUtils.java
+/temp/META-INF/maven/io.github.xiajuan96/d2k-client/pom.properties
+/temp/META-INF/maven/io.github.xiajuan96/d2k-client/pom.xml
+/temp/META-INF/MANIFEST.MF

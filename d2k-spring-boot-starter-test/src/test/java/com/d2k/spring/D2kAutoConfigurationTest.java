@@ -2,11 +2,10 @@ package com.d2k.spring;
 
 import com.d2k.spring.boot.autoconfigure.D2kProperties;
 import com.d2k.spring.boot.autoconfigure.config.D2kAutoConfiguration;
-import com.d2k.spring.boot.autoconfigure.factory.DelayConsumerContainerFactory;
-import com.d2k.spring.boot.autoconfigure.manager.D2kConsumerManager;
-import com.d2k.spring.boot.autoconfigure.template.D2kTemplate;
-import com.d2k.spring.boot.autoconfigure.annotation.D2kListenerAnnotationBeanPostProcessor;
-import com.d2k.producer.DelayProducer;
+import com.d2k.spring.boot.autoconfigure.consumer.factory.DelayConsumerContainerFactory;
+import com.d2k.spring.boot.autoconfigure.consumer.manager.D2kConsumerManager;
+import com.d2k.spring.boot.autoconfigure.producer.template.D2kTemplate;
+import com.d2k.spring.boot.autoconfigure.consumer.annotation.D2kListenerAnnotationBeanPostProcessor;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;

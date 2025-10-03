@@ -6,7 +6,7 @@
 
     <groupId>io.github.xiajuan96</groupId>
     <artifactId>d2k-spring-boot-starter-example</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>d2k-spring-boot-starter-example</name>
     <description>Examples for D2K Spring Boot Starter</description>
@@ -26,17 +26,13 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <spring-boot.version>2.7.18</spring-boot.version>
-        <d2k-spring-boot-starter.version>1.0.0</d2k-spring-boot-starter.version>
+        <d2k-spring-boot-starter.version>1.0.1-SNAPSHOT</d2k-spring-boot-starter.version>
     </properties>
 
     <modules>
         <module>basic-usage-example</module>
-        <module>order-timeout-example</module>
-        <module>payment-retry-example</module>
-        <module>user-behavior-example</module>
-        <module>idempotent-message-example</module>
-        <module>performance-optimization-example</module>
-        <module>monitoring-example</module>
+        <module>delay-message-producer-example</module>
+        <module>delay-message-consumer-example</module>
     </modules>
 
     <dependencyManagement>

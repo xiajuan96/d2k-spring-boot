@@ -1,0 +1,22 @@
+# 延迟消息发送示例配置
+spring:
+  application:
+    name: delay-message-producer-example
+  # D2K配置
+  d2k:
+    # 生产者配置
+    producer:
+      bootstrap-servers: localhost:9092
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # 主题延迟配置 - 使用占位符作为示例
+      topic-delays:
+        test-topic: 5000  # 默认1秒延迟，实际延迟时间由代码中的timestamp参数控制
+
+# 日志配置
+logging:
+  level:
+    example.d2k.producer: INFO
+    com.d2k: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

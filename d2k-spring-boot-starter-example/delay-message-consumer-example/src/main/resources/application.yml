@@ -1,0 +1,31 @@
+# 延迟消息消费示例配置
+spring:
+  application:
+    name: delay-message-consumer-example
+  # D2K配置
+  d2k:
+    # 消费者配置
+    consumer:
+      bootstrap-servers: localhost:9092
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      group-id: delay-consumer-group
+      client-id: delay-consumer-client
+      # 消费者性能配置
+      max-poll-records: 100
+      concurrency: 1
+      # 异步处理配置
+      async-processing-enabled: true
+      async-core-pool-size: 2
+      async-maximum-pool-size: 4
+      async-keep-alive-time: 60
+      async-queue-capacity: 100
+      async-rejected-execution-policy: "CALLER_RUNS"
+
+# 日志配置
+logging:
+  level:
+    example.d2k.consumer: INFO
+    com.d2k: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

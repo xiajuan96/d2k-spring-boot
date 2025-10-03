@@ -2,9 +2,9 @@ package com.d2k.spring.boot.autoconfigure.annotation;
 
 import com.d2k.consumer.DelayItem;
 import com.d2k.consumer.DelayItemHandler;
+import com.d2k.spring.boot.autoconfigure.consumer.annotation.D2kListener;
+import com.d2k.spring.boot.autoconfigure.consumer.annotation.D2kListenerAnnotationBeanPostProcessor;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
-import org.apache.kafka.common.TopicPartition;
-import org.apache.kafka.common.header.internals.RecordHeaders;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;

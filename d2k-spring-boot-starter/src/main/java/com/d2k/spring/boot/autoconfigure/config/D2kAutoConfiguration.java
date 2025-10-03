@@ -14,5 +14,4 @@ import org.springframework.context.annotation.Import;
 @Import({D2kProducerAutoConfiguration.class, D2kConsumerAutoConfiguration.class})
 public class D2kAutoConfiguration {
 
-
 }
